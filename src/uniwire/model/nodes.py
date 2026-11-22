@@ -12,7 +12,20 @@ from pydantic import Field
 from typing_extensions import TypeAliasType
 
 from ..units import Q
-from .base import ID_PATTERN, Cable, Curve, Earthing, Phase, Poles, Product, RcdType, Status, System, UWModel
+from .base import (
+    ID_PATTERN,
+    Cable,
+    Curve,
+    Earthing,
+    Phase,
+    Poles,
+    Product,
+    ProtectionClass,
+    RcdType,
+    Status,
+    System,
+    UWModel,
+)
 
 
 class NodeBase(UWModel):
@@ -49,6 +62,12 @@ class NodeBase(UWModel):
     notes: list[str] = Field(default_factory=list, description="References to sheet notes (note numbers)")
     point_no: Optional[int] = Field(None, ge=0, description="Sequence number of the point on the circuit (Belgian RGIE diagrams)")
     cable: Optional[Cable] = Field(None, description="Cable run between the parent and this node")
+    protection_class: Optional[ProtectionClass] = Field(
+        None,
+        description="IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no "
+        "protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds "
+        "(a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+    )
     children: list[Node] = Field(default_factory=list)
 
 

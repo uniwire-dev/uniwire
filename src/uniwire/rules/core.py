@@ -419,3 +419,44 @@ def symbol_text_missing(doc: Document, idx: Index):
         return
     names = [idx.nodes[i].ref or idx.nodes[i].label or i for i in empty[:6]] + (["..."] if len(empty) > 6 else [])
     yield Finding("info", "core.symbol-text", _t("core.symbol_text", refs=", ".join(names)), empty[0])
+
+
+_G_CORES = re.compile(r"\d+\s*[Gg]")
+
+
+def _stated_pe(node) -> list[str]:
+    """Ways the document says a protective conductor reaches ``node`` (cable data, not the inherited supply)."""
+    cable = getattr(node, "cable", None)
+    how: list[str] = []
+    if cable is None:
+        return how
+    if cable.cores and _G_CORES.search(cable.cores):
+        how.append(f"cores {cable.cores}")
+    named = [p.strip() for p in re.split(r"[,;/]", cable.conductors or "") if p.strip()]
+    if any(p.upper() == "PE" for p in named):  # PEN is the neutral of a TN-C circuit, not a PE terminal
+        how.append("conductors PE")
+    if cable.pe_section_mm2:
+        how.append("pe_section_mm2")
+    return how
+
+
+@rule("core")
+def protection_class_earth(doc: Document, idx: Index):
+    """Class II and III equipment (IEC 61140) has no protective-earth terminal, so a missing PE on it is not a
+    fault. An earth electrode or a PE bar is that terminal and cannot be class II or III. A cable that states a
+    protective conductor, or an earth link, into class II or III equipment is noted: the multi-line diagram does
+    not draw that PE."""
+    for nid, n in idx.nodes.items():
+        cls = getattr(n, "protection_class", None)
+        if cls not in ("II", "III"):
+            continue
+        ref = n.ref or n.label or nid
+        if n.type in ("earth", "earth_bar"):  # type: ignore[attr-defined]
+            yield Finding("warning", "core.class-ii-on-earth", _t("core.class_ii_earth", ref=ref, cls=cls), nid)
+            continue
+        how = _stated_pe(n)
+        if any(lnk.kind == "earth" and nid in (lnk.from_, lnk.to) for lnk in doc.links):
+            how.append("earth link")
+        if how:
+            yield Finding("info", "core.pe-on-class-ii",
+                          _t("core.pe_on_class_ii", ref=ref, cls=cls, how=", ".join(how)), nid)

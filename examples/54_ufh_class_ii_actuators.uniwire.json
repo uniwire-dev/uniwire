@@ -1,0 +1,416 @@
+{
+  "$schema": "https://uniwire.sh/schema/v1/uniwire.schema.json",
+  "uniwire": "1.0.0-draft",
+  "profiles": [
+    "iec60364"
+  ],
+  "meta": {
+    "lang": "en",
+    "title": "Underfloor heating: Class II actuators, PE ended at the junction box",
+    "project": "EX-54",
+    "client": "Example House (UK)",
+    "author": "uniwire examples",
+    "notes": [
+      "Class II equipment on a PME (TN-C-S) radial. The protective conductor ends at the junction-box PE terminal. The relay enclosure and the thermoelectric actuators are class II (IEC 61140): protection_class II, so the multi-line diagram carries no PE into them or their cables.",
+      "Supply: an existing 32 A RCBO, then an existing 13 A fused connection unit with a 3 A fuse. The actuators are taken from the load side of that fuse, through a junction box, the same way an existing controller is already tapped. An immersion heater on the same RCBO is not fed through the 3 A fuse.",
+      "Zone mapping: output 1 drives manifold ports 1, 2 and 3 (three actuators in parallel); output 2 drives port 4; output 3 port 5; output 4 port 6. Six actuators, no spare output.",
+      "The relay is a 4-channel class II switch (terminals L, N and four switched lives; no earth terminal). Actuator flex is 2-core (L and N). Neutrals return on the common neutral of the 1P+N supply.",
+      "Pump and mixer run through the existing controller and are out of scope. The consumer unit is shown in part: other ways omitted.",
+      "uniwire draws power distribution, not control schematics. The four outputs are modelled as normally-open 1P contactors. A data link stands for the network control; there is no control cable."
+    ]
+  },
+  "installation": {
+    "earthing": "TN-C-S",
+    "system": "1P+N",
+    "un_V": 230,
+    "uln_V": 230,
+    "f_Hz": 50,
+    "standard": "BS 7671:2018+A2:2022",
+    "premises": "dwelling",
+    "supply": "PME single-phase"
+  },
+  "templates": {
+    "ACT": {
+      "type": "heating",
+      "un_V": 230,
+      "p_kW": 0.003,
+      "location": "Downstairs UFH manifold",
+      "note": "230 V thermoelectric actuator, 2-core flex (L and N), class II, no earth terminal.",
+      "protection_class": "II"
+    }
+  },
+  "sources": [
+    {
+      "type": "grid",
+      "id": "grid",
+      "label": "UK 230 V PME supply",
+      "un_V": 230,
+      "system": "1P+N",
+      "children": [
+        {
+          "type": "board",
+          "id": "CU1",
+          "ref": "CU1",
+          "label": "Consumer unit (partial — other circuits omitted)",
+          "kind": "distribution",
+          "status": "existing",
+          "in_A": 100,
+          "system": "1P+N",
+          "earthing": "TN-C-S",
+          "note": "Shown in part for this draft. Other ways omitted.",
+          "children": [
+            {
+              "type": "switch_disconnector",
+              "id": "Q0",
+              "ref": "-Q0",
+              "label": "Main switch",
+              "status": "existing",
+              "in_A": 100,
+              "poles": "2P",
+              "children": [
+                {
+                  "type": "rcbo",
+                  "id": "QBOILER",
+                  "ref": "-QB",
+                  "label": "Boiler circuit (existing 32 A RCBO)",
+                  "status": "existing",
+                  "in_A": 32,
+                  "poles": "1P+N",
+                  "circuit": "BOILER",
+                  "note": "Existing 32 A RCBO in the consumer unit for the boiler circuit. Curve, Icn and RCD type not confirmed (existing / TBC). Feeds the existing boiler FCU and the existing immersion connection.",
+                  "children": [
+                    {
+                      "type": "fuse_switch",
+                      "id": "FCU",
+                      "ref": "-F1",
+                      "label": "FCU 13 A switched spur (3 A fuse)",
+                      "status": "existing",
+                      "in_A": 13,
+                      "fuse_A": 3,
+                      "fuse_class": "BS 1362",
+                      "poles": "2P",
+                      "note": "Existing fused connection unit for the Vaillant ecoTEC Plus. The boiler, the existing VR71 tap, and the new Shelly/actuators are all taken from the LOAD side, after the 3 A fuse. The immersion is on the same 32 A RCBO circuit but is not fed through this 3 A fuse.",
+                      "cable": {
+                        "designation": "Existing radial from 32 A RCBO to boiler FCU (CSA TBC), including CPC",
+                        "cores": "3G",
+                        "material": "Cu",
+                        "insulation": "PVC"
+                      },
+                      "children": [
+                        {
+                          "type": "load",
+                          "id": "VAILLANT",
+                          "ref": "-B1",
+                          "label": "Vaillant ecoTEC Plus (existing)",
+                          "status": "existing",
+                          "symbol_text": "BOILER",
+                          "un_V": 230,
+                          "uln_V": 230,
+                          "manufacturer": "Vaillant",
+                          "note": "Existing boiler on the FCU load side. Electrical load in W not confirmed (~? W). Call-for-heat is via myVAILLANT in Home Assistant, not a wired interlock."
+                        },
+                        {
+                          "type": "load",
+                          "id": "VR71",
+                          "ref": "-A2",
+                          "label": "Vaillant VR71 (existing)",
+                          "status": "existing",
+                          "symbol_text": "VR71",
+                          "un_V": 230,
+                          "uln_V": 230,
+                          "manufacturer": "Vaillant",
+                          "part_number": "VR71",
+                          "note": "Existing tap off the LOAD side of the boiler FCU, the same arrangement used for the new Shelly feed. Pump and mixer run through the VR71 and are out of scope. No feed is taken from the VR71 for the Shelly or actuators.",
+                          "cable": {
+                            "designation": "Existing tap from FCU load side (CSA TBC), including CPC",
+                            "cores": "3G",
+                            "material": "Cu",
+                            "insulation": "PVC"
+                          }
+                        },
+                        {
+                          "type": "junction_box",
+                          "id": "JB1",
+                          "ref": "-X1",
+                          "label": "Junction box / wiring centre",
+                          "kind": "tap",
+                          "note": "Tap off the LOAD side of the boiler FCU (after the 3 A fuse) to feed the Shelly Pro 4PM, the same way the VR71 is already tapped. Not a feed from the VR71. Shelly Pro 4PM and actuators are Class II (no earth terminals). CPC terminated at junction box PE terminal.",
+                          "cable": {
+                            "designation": "Tap from FCU load side (CSA TBC), including CPC",
+                            "cores": "3G",
+                            "material": "Cu",
+                            "insulation": "PVC"
+                          },
+                          "children": [
+                            {
+                              "type": "earth_bar",
+                              "id": "PEJB",
+                              "ref": "-PE1",
+                              "label": "CPC / PE terminal",
+                              "kind": "pe_bar",
+                              "note": "Shelly Pro 4PM and actuators are Class II (no earth terminals). CPC terminated at junction box PE terminal."
+                            },
+                            {
+                              "type": "board",
+                              "id": "SHELLY",
+                              "ref": "-A1",
+                              "label": "Shelly Pro 4PM",
+                              "kind": "enclosure",
+                              "system": "1P+N",
+                              "un_V": 230,
+                              "uln_V": 230,
+                              "ways": 4,
+                              "in_A": 16,
+                              "manufacturer": "Shelly",
+                              "part_number": "SNSW-004PE16EU",
+                              "product": {
+                                "manufacturer": "Shelly",
+                                "part_number": "SNSW-004PE16EU",
+                                "description": "Shelly Pro 4PM, 4-channel 16 A with power metering. Class II, double insulated: no PE terminal. Terminals: L, N, O1-O4, SW1-SW4. O1 feeds ports 1-3 in parallel; O2 port 4; O3 port 5; O4 port 6."
+                              },
+                              "note": "Shelly Pro 4PM and actuators are Class II (no earth terminals). CPC terminated at junction box PE terminal. L and N in only, fed from the boiler FCU load side via the junction box, the same way as the VR71. O1 drives ports 1, 2 and 3 in parallel; O2 port 4; O3 port 5; O4 port 6. Actuator neutrals return to common N. Controlled by Home Assistant over Wi-Fi/LAN (no control wire).",
+                              "children": [
+                                {
+                                  "type": "contactor",
+                                  "id": "O1",
+                                  "ref": "-O1",
+                                  "label": "O1 (ports 1-3)",
+                                  "in_A": 16,
+                                  "poles": "1P",
+                                  "function": "other",
+                                  "normal_state": "open",
+                                  "ue_V": 230,
+                                  "note": "Internal Shelly relay, switched live O1. Drives manifold ports 1, 2 and 3 (three actuators in parallel).",
+                                  "children": [
+                                    {
+                                      "type": "heating",
+                                      "id": "Z1",
+                                      "ref": "-E1",
+                                      "use": "ACT",
+                                      "label": "Zone 1 / Actuator 1 (port 1)",
+                                      "room": "Zone 1",
+                                      "cable": {
+                                        "designation": "2182Y flex",
+                                        "cores": "2x",
+                                        "conductors": "L1, N",
+                                        "section_mm2": 0.75,
+                                        "material": "Cu",
+                                        "insulation": "PVC"
+                                      }
+                                    },
+                                    {
+                                      "type": "heating",
+                                      "id": "Z2",
+                                      "ref": "-E2",
+                                      "use": "ACT",
+                                      "label": "Zone 2 / Actuator 2 (port 2)",
+                                      "room": "Zone 2",
+                                      "cable": {
+                                        "designation": "2182Y flex",
+                                        "cores": "2x",
+                                        "conductors": "L1, N",
+                                        "section_mm2": 0.75,
+                                        "material": "Cu",
+                                        "insulation": "PVC"
+                                      }
+                                    },
+                                    {
+                                      "type": "heating",
+                                      "id": "Z3",
+                                      "ref": "-E3",
+                                      "use": "ACT",
+                                      "label": "Zone 3 / Actuator 3 (port 3)",
+                                      "room": "Zone 3",
+                                      "cable": {
+                                        "designation": "2182Y flex",
+                                        "cores": "2x",
+                                        "conductors": "L1, N",
+                                        "section_mm2": 0.75,
+                                        "material": "Cu",
+                                        "insulation": "PVC"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "contactor",
+                                  "id": "O2",
+                                  "ref": "-O2",
+                                  "label": "O2 (port 4)",
+                                  "in_A": 16,
+                                  "poles": "1P",
+                                  "function": "other",
+                                  "normal_state": "open",
+                                  "ue_V": 230,
+                                  "note": "Internal Shelly relay, switched live O2. Drives manifold port 4.",
+                                  "children": [
+                                    {
+                                      "type": "heating",
+                                      "id": "Z4",
+                                      "ref": "-E4",
+                                      "use": "ACT",
+                                      "label": "Zone 4 / Actuator 4 (port 4)",
+                                      "room": "Zone 4",
+                                      "cable": {
+                                        "designation": "2182Y flex",
+                                        "cores": "2x",
+                                        "conductors": "L1, N",
+                                        "section_mm2": 0.75,
+                                        "material": "Cu",
+                                        "insulation": "PVC"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "contactor",
+                                  "id": "O3",
+                                  "ref": "-O3",
+                                  "label": "O3 (port 5)",
+                                  "in_A": 16,
+                                  "poles": "1P",
+                                  "function": "other",
+                                  "normal_state": "open",
+                                  "ue_V": 230,
+                                  "note": "Internal Shelly relay, switched live O3. Drives manifold port 5.",
+                                  "children": [
+                                    {
+                                      "type": "heating",
+                                      "id": "Z5",
+                                      "ref": "-E5",
+                                      "use": "ACT",
+                                      "label": "Zone 5 / Actuator 5 (port 5)",
+                                      "room": "Zone 5",
+                                      "cable": {
+                                        "designation": "2182Y flex",
+                                        "cores": "2x",
+                                        "conductors": "L1, N",
+                                        "section_mm2": 0.75,
+                                        "material": "Cu",
+                                        "insulation": "PVC"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "contactor",
+                                  "id": "O4",
+                                  "ref": "-O4",
+                                  "label": "O4 (port 6)",
+                                  "in_A": 16,
+                                  "poles": "1P",
+                                  "function": "other",
+                                  "normal_state": "open",
+                                  "ue_V": 230,
+                                  "note": "Internal Shelly relay, switched live O4. Drives manifold port 6.",
+                                  "children": [
+                                    {
+                                      "type": "heating",
+                                      "id": "Z6",
+                                      "ref": "-E6",
+                                      "use": "ACT",
+                                      "label": "Zone 6 / Actuator 6 (port 6)",
+                                      "room": "Zone 6",
+                                      "cable": {
+                                        "designation": "2182Y flex",
+                                        "cores": "2x",
+                                        "conductors": "L1, N",
+                                        "section_mm2": 0.75,
+                                        "material": "Cu",
+                                        "insulation": "PVC"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              "cable": {
+                                "designation": "2-core L+N to Shelly (no PE)",
+                                "cores": "2x",
+                                "conductors": "L1, N",
+                                "material": "Cu",
+                                "insulation": "PVC"
+                              },
+                              "protection_class": "II"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "water_heater",
+                      "id": "IMMERSION",
+                      "ref": "-W1",
+                      "label": "Existing immersion connection (fuse / FCU rating TBC)",
+                      "status": "existing",
+                      "un_V": 230,
+                      "uln_V": 230,
+                      "note": "On the same 32 A RCBO boiler circuit. A typical immersion load is about 13 A (3 kW), so this cannot be fed through the boiler FCU's 3 A fuse. The existing fused spur / connection arrangement and fuse rating are unknown (existing / TBC).",
+                      "cable": {
+                        "designation": "Existing immersion connection (CSA TBC), including CPC; arrangement TBC",
+                        "cores": "3G",
+                        "material": "Cu",
+                        "insulation": "PVC"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "type": "controller",
+      "id": "HA",
+      "ref": "-K1",
+      "label": "Home Assistant",
+      "function": "EMS",
+      "symbol_text": "HA",
+      "external": true,
+      "note": "Controls the Shelly over Wi-Fi/LAN; no control cable. Vaillant ecoTEC Plus call-for-heat is via myVAILLANT in HA, not wired."
+    }
+  ],
+  "links": [
+    {
+      "kind": "data",
+      "id": "LNK-HA-SHELLY",
+      "from": "HA",
+      "to": "SHELLY",
+      "label": "Wi-Fi / LAN (no wire)",
+      "protocol": "Wi-Fi/LAN"
+    }
+  ],
+  "views": [
+    {
+      "id": "mld",
+      "kind": "multi-line",
+      "title": "Underfloor heating actuators (multi-line)",
+      "paper": "A3",
+      "orientation": "landscape",
+      "color": "conductors",
+      "conductor_colors": "iec"
+    },
+    {
+      "id": "sld",
+      "kind": "single-line",
+      "title": "Underfloor heating actuators (single-line)",
+      "paper": "A3",
+      "orientation": "landscape",
+      "color": "conductors",
+      "conductor_colors": "iec",
+      "cartouche": [
+        "circuit",
+        "label",
+        "ref",
+        "protection",
+        "idn_mA",
+        "rcd_type",
+        "cable",
+        "p_kW"
+      ]
+    }
+  ]
+}

@@ -97,6 +97,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "- A feeder continued elsewhere ends on `offpage`, not `spare` (a free way).",
             "- `meta.lang` is the language of the labels you write (`\"nl\"`, `\"it\"`, `\"de\"`...): the texts "
             "uniwire draws (title block, table headings, legends) follow it.",
+            "- Class II or III equipment (IEC 61140, no earth terminal): `protection_class: \"II\"` or `\"III\"`. "
+            "PE then stops before that node and what it feeds. `show_pe: false` hides PE on the whole view.",
         ]),
         "examples": "Examples",
         "ex1": "Minimal dwelling board",
@@ -175,8 +177,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "raccordent par des liens.",
             "- Prises : nœuds `socket`, même mêlées à d'autres récepteurs (règles différentielles).",
             "- Départ continué ailleurs : `offpage`, pas `spare` (une réserve).",
-            "- `meta.lang` = la langue des libellés écrits (`\"nl\"`, `\"it\"`, `\"de\"`...) : les textes "
-            "dessinés par uniwire (cartouche, en-têtes du tableau, légendes) la suivent.",
+            "- `meta.lang` = langue des libellés (`\"fr\"`, `\"de\"`...) : cartouche, en-têtes et légendes la suivent.",
+            "- Classe II/III : `protection_class`.",
         ]),
         "examples": "Exemples",
         "ex1": "Tableau de logement minimal",

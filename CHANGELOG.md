@@ -30,6 +30,13 @@ code working, and a `0.x.0` release may break compatibility (described here, wit
 * The Notes band prints every note line: long notes get smaller text, then more columns, instead of the
   "(+N more note line(s))" that dropped the end of the author's text. A supply that only repeats a node type
   ("grid") is no longer printed untranslated as "Supply: grid" on the sheets.
+* Class II and class III equipment (IEC 61140) can be marked with `protection_class` (`"II"` or `"III"`, `"I"`
+  optional). The multi-line diagram then does not carry the protective conductor (PE) into that node or on to what
+  it feeds. A PEN is kept: it is the neutral. `show_pe: false` still hides PE on a whole view. Class II and III are
+  annotated on the drawing and, on a symbol that has a body, marked with the IEC 60417 sign. An info finding
+  (`core.pe-on-class-ii`) notes a cable or an earth link that still brings a PE to such equipment; a missing PE
+  there is not a fault. An earth electrode or a PE bar marked class II or III is a warning
+  (`core.class-ii-on-earth`). Example 54: underfloor-heating actuators whose CPC ends at the junction-box terminal.
 
 ## 0.1.9 (2026-11-21)
 

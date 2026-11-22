@@ -153,6 +153,89 @@ def test_show_pe_false():
     assert "PE" not in _texts(page.root)
 
 
+def _class_ii_feed(cls="II", sibling=True):
+    """TN-S radial: a junction box with a PE terminal, then class II equipment, and a class I socket beside it."""
+    children = [
+        {"type": "earth_bar", "id": "PE1", "kind": "pe_bar"},
+        {"type": "board", "id": "REL", "protection_class": cls, "children": [
+            {"type": "contactor", "id": "O1", "poles": "1P", "children": [
+                {"type": "heating", "id": "Z1", "protection_class": cls,
+                 "cable": {"cores": "2x", "conductors": "L1, N", "section_mm2": 0.75}}]}]},
+    ]
+    if sibling:
+        children.append({"type": "socket", "id": "S", "cable": {"cores": "3G", "section_mm2": 2.5}})
+    return load({
+        "installation": {"earthing": "TN-S", "system": "1P+N", "un_V": 230},
+        "sources": [{"type": "grid", "id": "G", "children": [
+            {"type": "board", "id": "B", "children": [
+                {"type": "junction_box", "id": "JB", "children": children},
+            ]}],
+        }],
+    })
+
+
+@pytest.mark.parametrize("cls", ["II", "III"])
+def test_class_ii_and_iii_drop_pe_into_the_node_and_below_it(cls):
+    c = conductors(_class_ii_feed(cls))
+    assert c["B"].inp == ["L1", "N", "PE"] and c["JB"].inp == ["L1", "N", "PE"]
+    assert c["PE1"].inp == ["PE"]  # the terminal where the protective conductor ends
+    assert "PE" not in c["REL"].inp and "PE" not in c["REL"].out
+    assert c["O1"].inp == ["L1", "N"] and c["Z1"].inp == ["L1", "N"]
+    assert c["S"].inp == ["L1", "N", "PE"]  # a class I neighbour still takes the PE
+
+
+def test_class_i_and_omitted_keep_the_pe():
+    for cls in (None, "I"):
+        node = {"type": "heating", "id": "Z1"}
+        if cls:
+            node["protection_class"] = cls
+        doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+            {"type": "grid", "children": [{"type": "board", "id": "B", "children": [node]}]}]})
+        assert conductors(doc)["Z1"].inp == ["L1", "N", "PE"]
+
+
+def test_class_ii_keeps_a_pen():
+    """TN-C: the PEN is the neutral. Class II has no PE terminal, and still needs the return conductor."""
+    doc = load({"installation": {"earthing": "TN-C", "system": "1P+N"}, "sources": [
+        {"type": "grid", "id": "G", "children": [{"type": "load", "id": "L", "protection_class": "II"}]}]})
+    assert conductors(doc)["L"].inp == ["L1", "PEN"]
+
+
+def test_class_ii_incomer_does_not_swallow_a_tt_earth():
+    """A class II device above the first board is not the main earthing terminal: PE still starts at the board."""
+    doc = load({"installation": {"earthing": "TT", "system": "1P+N"}, "sources": [
+        {"type": "grid", "id": "G", "children": [
+            {"type": "breaker", "id": "Q", "poles": "2P", "protection_class": "II", "children": [
+                {"type": "board", "id": "B", "children": [{"type": "socket", "id": "S"}]}]}]}]})
+    c = conductors(doc)
+    assert "PE" not in c["Q"].inp and "PE" not in c["Q"].out
+    assert "PE" in c["B"].inp and c["B"].src["PE"] is None
+    assert "PE" in c["S"].inp
+
+
+def test_class_ii_drawing_stops_the_pe_and_marks_the_symbol():
+    doc = _class_ii_feed()
+    page = render_pages(doc, default_view(doc, kind="multi-line"))[0]
+    svg = page_to_svg(page)
+    root = ET.fromstring(svg.encode("utf-8"))
+
+    def edge_conds(nid):
+        out = []
+        for g in root.iter():
+            if g.attrib.get("data-uw-edge") != nid:
+                continue
+            out += [e.attrib.get("data-uw-cond") for e in g.iter() if e.attrib.get("data-uw-cond")]
+        return out
+
+    assert "PE" not in edge_conds("REL") and "PE" not in edge_conds("Z1")
+    assert "PE" in svg  # still drawn up to the junction box and its PE terminal
+    assert "Class II" in _texts(page.root)
+    assert 'class="protection-class"' in svg
+    sld = render_pages(doc, default_view(doc))[0]
+    assert "Class II" in _texts(sld.root)
+    assert 'class="protection-class"' in page_to_svg(sld)
+
+
 @pytest.mark.parametrize("path", EXAMPLES, ids=[p.name.split(".")[0] for p in EXAMPLES])
 def test_every_example_renders_in_multiline(path):
     doc = load(path)

@@ -378,6 +378,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -818,6 +836,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -1237,6 +1273,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -1805,6 +1859,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -2483,6 +2555,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -3423,6 +3513,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -3842,6 +3950,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -4440,6 +4566,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -4894,6 +5038,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -5332,6 +5494,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -5772,6 +5952,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -6322,6 +6520,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -6759,6 +6975,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -7166,6 +7400,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -7578,6 +7830,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -8202,6 +8472,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -8790,6 +9078,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -9376,6 +9682,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -9808,6 +10132,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -10263,6 +10605,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -10695,6 +11055,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -11511,6 +11889,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -11963,6 +12359,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -12439,6 +12853,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -12893,6 +13325,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -13305,6 +13755,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -13939,6 +14407,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -14372,6 +14858,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -15189,6 +15693,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -15620,6 +16142,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -16084,6 +16624,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -16652,6 +17210,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -17765,6 +18341,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -18227,6 +18821,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -18857,6 +19469,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -19318,6 +19948,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -19919,6 +20567,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -20347,6 +21013,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -20990,6 +21674,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -21665,6 +22367,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -22164,6 +22884,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -22583,6 +23321,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -23067,6 +23823,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -23509,6 +24283,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -23916,6 +24708,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -24479,6 +25289,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -24885,6 +25713,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -25306,6 +26152,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -25905,6 +26769,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -26417,6 +27299,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -26850,6 +27750,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {
@@ -27590,6 +28508,24 @@
           "default": null,
           "description": "Cable run between the parent and this node"
         },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
+        },
         "children": {
           "items": {
             "$ref": "#/$defs/Node"
@@ -27982,6 +28918,24 @@
           ],
           "default": null,
           "description": "Cable run between the parent and this node"
+        },
+        "protection_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "I",
+                "II",
+                "III"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds (a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+          "title": "Protection Class"
         },
         "children": {
           "items": {

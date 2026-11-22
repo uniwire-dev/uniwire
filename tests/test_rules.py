@@ -532,6 +532,37 @@ def test_main_breaker_symbol_follows_rcd():
     assert "IΔ" not in texts(in_A=45)  # no sensitivity: a plain circuit breaker
 
 
+def _class_ii(node, links=None):
+    data = {"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "children": [node]}]}]}
+    if links:
+        data["links"] = links
+    return load(data)
+
+
+def test_class_ii_is_not_flagged_for_a_missing_pe_and_is_when_one_is_wired():
+    clean = _class_ii({"type": "heating", "id": "Z", "ref": "-E1", "protection_class": "II",
+                       "cable": {"cores": "2x", "conductors": "L1, N"}})
+    assert "core.pe-on-class-ii" not in rules_of(check(clean))
+    stated = _class_ii({"type": "heating", "id": "Z", "ref": "-E1", "protection_class": "II",
+                        "cable": {"cores": "3G", "conductors": "L1, N, PE", "pe_section_mm2": 1.5}})
+    hit = [f for f in check(stated) if f.rule == "core.pe-on-class-ii"]
+    assert len(hit) == 1 and hit[0].level == "info" and hit[0].node == "Z"
+    assert "cores 3G" in hit[0].message and "conductors PE" in hit[0].message and "pe_section_mm2" in hit[0].message
+    linked = _class_ii({"type": "controller", "id": "K", "protection_class": "III", "symbol_text": "CTRL"},
+                       [{"kind": "earth", "from": "B", "to": "K"}])
+    earth = [f for f in check(linked) if f.rule == "core.pe-on-class-ii"]
+    assert len(earth) == 1 and "earth link" in earth[0].message and "III" in earth[0].message
+    bar = _class_ii({"type": "earth_bar", "id": "PE1", "ref": "-PE", "protection_class": "II", "kind": "pe_bar"})
+    bad = [f for f in check(bar) if f.rule == "core.class-ii-on-earth"]
+    assert len(bad) == 1 and bad[0].level == "warning"
+    # a PEN is the neutral, not a protective terminal
+    pen = load({"installation": {"earthing": "TN-C", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "load", "id": "L", "protection_class": "II",
+                                       "cable": {"cores": "2x", "conductors": "L1, PEN", "pen": True}}]}]})
+    assert "core.pe-on-class-ii" not in rules_of(check(pen))
+
+
 def test_no_profile_said_so():
     base = {"sources": [{"type": "grid", "children": [{"type": "breaker", "in_A": 16, "children": [{"type": "load"}]}]}]}
     f = [x for x in check(load(base)) if x.rule == "core.no-profile"]
