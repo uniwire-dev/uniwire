@@ -553,14 +553,39 @@ def test_class_ii_is_not_flagged_for_a_missing_pe_and_is_when_one_is_wired():
                        [{"kind": "earth", "from": "B", "to": "K"}])
     earth = [f for f in check(linked) if f.rule == "core.pe-on-class-ii"]
     assert len(earth) == 1 and "earth link" in earth[0].message and "III" in earth[0].message
-    bar = _class_ii({"type": "earth_bar", "id": "PE1", "ref": "-PE", "protection_class": "II", "kind": "pe_bar"})
-    bad = [f for f in check(bar) if f.rule == "core.class-ii-on-earth"]
-    assert len(bad) == 1 and bad[0].level == "warning"
     # a PEN is the neutral, not a protective terminal
     pen = load({"installation": {"earthing": "TN-C", "system": "1P+N"}, "sources": [
         {"type": "grid", "children": [{"type": "load", "id": "L", "protection_class": "II",
                                        "cable": {"cores": "2x", "conductors": "L1, PEN", "pen": True}}]}]})
     assert "core.pe-on-class-ii" not in rules_of(check(pen))
+
+
+def test_class_ii_on_an_earth_terminal_is_a_warning():
+    """An earth electrode or a PE bar is the protective-earth terminal, so it cannot be class II or III."""
+
+    def warnings(node):
+        doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+            {"type": "grid", "children": [{"type": "board", "id": "B", "children": [node]}]}]})
+        return [f for f in check(doc) if f.rule == "core.class-ii-on-earth"]
+
+    bar = warnings({"type": "earth_bar", "id": "PE1", "ref": "-PE", "kind": "pe_bar", "protection_class": "II"})
+    assert len(bar) == 1
+    assert bar[0].level == "warning" and bar[0].node == "PE1"
+    assert "-PE" in bar[0].message and "II" in bar[0].message and "IEC 61140" in bar[0].message
+    electrode = warnings({"type": "earth", "id": "E", "ref": "-E", "protection_class": "III"})
+    assert len(electrode) == 1 and electrode[0].level == "warning" and electrode[0].node == "E"
+    assert "III" in electrode[0].message
+    assert warnings({"type": "earth_bar", "id": "PE1", "kind": "pe_bar", "protection_class": "I"}) == []
+    assert warnings({"type": "earth", "id": "E"}) == []
+
+
+def test_class_ii_earth_warning_in_french(monkeypatch):
+    monkeypatch.setenv("UNIWIRE_LANG", "fr")
+    doc = load({"sources": [{"type": "grid", "children": [
+        {"type": "earth", "id": "E", "ref": "-E", "protection_class": "II"}]}]})
+    found = [f for f in check(doc) if f.rule == "core.class-ii-on-earth"]
+    assert len(found) == 1 and found[0].level == "warning"
+    assert "borne de terre" in found[0].message and "-E" in found[0].message
 
 
 def test_no_profile_said_so():
