@@ -65,7 +65,7 @@ by the continuous integration. Open any of them in the [web viewer](https://uniw
 | 51 | [Station de pompage : TD process avec automate WAGO PFC200](https://github.com/uniwire-dev/uniwire/blob/main/examples/51_pumping_station_plc_fr.uniwire.json) | fr | TN-S | 3P+N | 1 |
 | 52 | [Example workshop: dual supply, feeders selectable by removable links](https://github.com/uniwire-dev/uniwire/blob/main/examples/52_dual_source_selectable_feeders.uniwire.json) | en | TN-S | 3P+N | 1 |
 | 53 | [Example office: hybrid inverter with rooftop PV, battery and essential loads board](https://github.com/uniwire-dev/uniwire/blob/main/examples/53_office_hybrid_inverter_pv_battery.uniwire.json) | en | TN-S | 3P+N | 1 |
-| 54 | [Underfloor heating: Class II actuators, PE ended at the junction box](https://github.com/uniwire-dev/uniwire/blob/main/examples/54_ufh_class_ii_actuators.uniwire.json) | en | TN-C-S | 1P+N | 1 |
+| 54 | [Underfloor heating: Class II actuators, CPC through the enclosure](https://github.com/uniwire-dev/uniwire/blob/main/examples/54_ufh_class_ii_actuators.uniwire.json) | en | TN-C-S | 1P+N | 1 |
 
 To render an example yourself:
 

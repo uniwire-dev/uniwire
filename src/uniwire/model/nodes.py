@@ -66,7 +66,8 @@ class NodeBase(UWModel):
         None,
         description="IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no "
         "protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds "
-        "(a PEN stays, it is the neutral). 'I', or omitted: PE follows the supply",
+        "(a PEN stays, it is the neutral). On a board, busbar or junction box the class describes the enclosure "
+        "and the PE still passes through. 'I', or omitted: PE follows the supply",
     )
     children: list[Node] = Field(default_factory=list)
 

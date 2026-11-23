@@ -157,7 +157,7 @@ def _class_ii_feed(cls="II", sibling=True):
     """TN-S radial: a junction box with a PE terminal, then class II equipment, and a class I socket beside it."""
     children = [
         {"type": "earth_bar", "id": "PE1", "kind": "pe_bar"},
-        {"type": "board", "id": "REL", "protection_class": cls, "children": [
+        {"type": "controller", "id": "REL", "protection_class": cls, "symbol_text": "REL", "children": [
             {"type": "contactor", "id": "O1", "poles": "1P", "children": [
                 {"type": "heating", "id": "Z1", "protection_class": cls,
                  "cable": {"cores": "2x", "conductors": "L1, N", "section_mm2": 0.75}}]}]},
@@ -234,6 +234,35 @@ def test_class_ii_drawing_stops_the_pe_and_marks_the_symbol():
     sld = render_pages(doc, default_view(doc))[0]
     assert "Class II" in _texts(sld.root)
     assert 'class="protection-class"' in page_to_svg(sld)
+
+
+@pytest.mark.parametrize("kind", ["board", "busbar", "junction_box"])
+def test_class_ii_enclosure_keeps_the_pe_for_its_circuits(kind):
+    """A class II consumer unit, busbar or junction box is the case: the CPC still feeds what is inside."""
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [
+            {"type": kind, "id": "ENCL", "ref": "-A1", "protection_class": "II", "children": [
+                {"type": "socket", "id": "S"},
+                {"type": "heating", "id": "Z", "protection_class": "II"},
+            ]},
+        ]}]})
+    c = conductors(doc)
+    assert "PE" in c["ENCL"].inp and "PE" in c["ENCL"].out
+    assert c["S"].inp == ["L1", "N", "PE"]
+    assert "PE" not in c["Z"].inp
+    found = [f for f in __import__("uniwire").check(doc) if f.rule == "core.class-ii-enclosure"]
+    assert len(found) == 1 and found[0].level == "info" and found[0].node == "ENCL"
+    assert "-A1" in found[0].message and "II" in found[0].message
+
+
+def test_class_ii_keeps_a_lone_pe_conductor():
+    """PE is dropped only when another conductor remains. A node fed by nothing but PE keeps that conductor."""
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "children": [
+            {"type": "earth_bar", "id": "PE1", "kind": "pe_bar", "children": [
+                {"type": "load", "id": "L", "protection_class": "II", "symbol_text": "X"}]}]}]}]})
+    assert conductors(doc)["L"].inp == ["PE"]
+    assert conductors(doc)["PE1"].inp == ["PE"]
 
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=[p.name.split(".")[0] for p in EXAMPLES])

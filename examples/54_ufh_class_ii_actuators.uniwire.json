@@ -6,12 +6,12 @@
   ],
   "meta": {
     "lang": "en",
-    "title": "Underfloor heating: Class II actuators, PE ended at the junction box",
+    "title": "Underfloor heating: Class II actuators, CPC through the enclosure",
     "project": "EX-54",
     "client": "Example House (UK)",
     "author": "uniwire examples",
     "notes": [
-      "Class II equipment on a PME (TN-C-S) radial. The protective conductor ends at the junction-box PE terminal. The relay enclosure and the thermoelectric actuators are class II (IEC 61140): protection_class II, so the multi-line diagram carries no PE into them or their cables.",
+      "Class II equipment on a PME (TN-C-S) radial. The Shelly is drawn as an enclosure (a board): protection_class II there describes the plastic case and does not stop the CPC, which still reaches the enclosure. The four outputs and the thermoelectric actuators are class II equipment with no protective-earth terminal, so their 2-core flex has no PE.",
       "Supply: an existing 32 A RCBO, then an existing 13 A fused connection unit with a 3 A fuse. The actuators are taken from the load side of that fuse, through a junction box, the same way an existing controller is already tapped. An immersion heater on the same RCBO is not fed through the 3 A fuse.",
       "Zone mapping: output 1 drives manifold ports 1, 2 and 3 (three actuators in parallel); output 2 drives port 4; output 3 port 5; output 4 port 6. Six actuators, no spare output.",
       "The relay is a 4-channel class II switch (terminals L, N and four switched lives; no earth terminal). Actuator flex is 2-core (L and N). Neutrals return on the common neutral of the 1P+N supply.",
@@ -230,7 +230,8 @@
                                         "insulation": "PVC"
                                       }
                                     }
-                                  ]
+                                  ],
+                                  "protection_class": "II"
                                 },
                                 {
                                   "type": "contactor",
@@ -260,7 +261,8 @@
                                         "insulation": "PVC"
                                       }
                                     }
-                                  ]
+                                  ],
+                                  "protection_class": "II"
                                 },
                                 {
                                   "type": "contactor",
@@ -290,7 +292,8 @@
                                         "insulation": "PVC"
                                       }
                                     }
-                                  ]
+                                  ],
+                                  "protection_class": "II"
                                 },
                                 {
                                   "type": "contactor",
@@ -320,7 +323,8 @@
                                         "insulation": "PVC"
                                       }
                                     }
-                                  ]
+                                  ],
+                                  "protection_class": "II"
                                 }
                               ],
                               "cable": {

@@ -150,7 +150,7 @@ A template is an object of attributes, optionally typed. During resolution:
 | `locks[]` | Interlock keys engaged by the device: the members sharing a key form one interlock (§4.1) |
 | `notes[]` | References to the numbered notes on the sheet |
 | `point_no` | Sequence number of a point on a circuit (RGIE diagrams, Belgian wiring regulations) |
-| `protection_class` | IEC 61140 class of the equipment: `I`, `II` or `III`. Class II (double or reinforced insulation) and class III (SELV) have no protective-earth terminal. Omitted: the same drawing as class I, PE follows the supply (§7.1) |
+| `protection_class` | IEC 61140 class of the equipment: `I`, `II` or `III`. Class II (double or reinforced insulation) and class III (SELV) have no protective-earth terminal. On a `board` (a consumer unit or other enclosure), a `busbar` or a `junction_box` the class describes the case and the PE still passes through. Omitted: the same drawing as class I, PE follows the supply (§7.1) |
 
 ### Switchgear (all protection / switching types)
 `frame_A` (AF), `range`, `ue_V`, `icn_kA`, `icu_kA` (kAIC), `icw_kA`, `aux[]` (MX, MN, OF, SD, IOF, heating control-wire contact),
@@ -414,7 +414,9 @@ A document may declare several views, of either kind, e.g.
   follows `installation.system` / `grid.system` and the earthing system: TN-C and TN-C-S carry a PEN, split into
   PE + N at the board flagged `pen_split` (by default the first board in TN-C-S); TN-S carries a PE from the source;
   TT and IT get their PE at the first board. Equipment of protection class II or III (`protection_class`, IEC 61140)
-  has no protective-earth terminal: PE is not drawn into that node and is not passed on to what it feeds. A PEN
+  has no protective-earth terminal: PE is not drawn into that node and is not passed on to what it feeds. A `board`
+  (including a consumer unit or other enclosure), a `busbar` or a `junction_box` is not that case: the class
+  describes the enclosure and the PE still passes through to the circuits it feeds. A PEN
   conductor is kept, because it is the neutral of a TN-C circuit and is not bonded to an enclosure. A PE the supply
   has not started yet (TT, IT, upstream of the main earthing terminal) can still start further down, on a node that
   has a terminal. Class I, or no class, leaves PE following the supply. `show_pe: false` still hides PE on the whole

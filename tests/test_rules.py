@@ -1,3 +1,5 @@
+import pytest
+
 from uniwire import check, load
 
 
@@ -577,6 +579,56 @@ def test_class_ii_on_an_earth_terminal_is_a_warning():
     assert "III" in electrode[0].message
     assert warnings({"type": "earth_bar", "id": "PE1", "kind": "pe_bar", "protection_class": "I"}) == []
     assert warnings({"type": "earth", "id": "E"}) == []
+
+
+def test_class_ii_enclosure_finding_says_the_pe_still_passes(monkeypatch):
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [
+            {"type": "board", "id": "CU", "ref": "CU1", "kind": "enclosure", "protection_class": "II", "children": [
+                {"type": "socket", "id": "S"}]}]}]})
+    found = [f for f in check(doc) if f.rule == "core.class-ii-enclosure"]
+    assert len(found) == 1 and found[0].level == "info" and found[0].node == "CU"
+    assert "CU1" in found[0].message and "II" in found[0].message
+    assert "core.pe-on-class-ii" not in rules_of(check(doc))
+    monkeypatch.setenv("UNIWIRE_LANG", "fr")
+    found = [f for f in check(doc) if f.rule == "core.class-ii-enclosure"]
+    assert "enveloppe" in found[0].message and "CU1" in found[0].message
+
+
+@pytest.mark.parametrize("text", [
+    "6242Y", "6243Y twin and earth", "6241YH", "T&E", "twin and earth", "twin & earth",
+    "3C+E", "2C+E", "2x1.5+E", "x1.5+E", "3-core and earth", "CPC", "+CPC",
+])
+def test_uk_cable_text_states_a_protective_conductor(text):
+    node = {"type": "heating", "id": "Z", "ref": "-E1", "protection_class": "II",
+            "cable": {"designation": text, "cores": "2x"}}
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "children": [node]}]}]})
+    found = [f for f in check(doc) if f.rule == "core.pe-on-class-ii"]
+    assert len(found) == 1 and found[0].level == "info" and text.split()[0] in found[0].message
+
+
+@pytest.mark.parametrize("text", [
+    "2182Y flex",  # 2-core flex, no CPC
+    "3182Y",  # 2-core ordinary flex, no CPC
+    "3183Y",  # 3-core flex: the third core is not necessarily earth, so the number alone is not a PE
+    "6491X singles",
+    "2x0.75 L and N",
+])
+def test_flex_reference_numbers_do_not_state_a_protective_conductor(text):
+    node = {"type": "heating", "id": "Z", "ref": "-E1", "protection_class": "II",
+            "cable": {"designation": text, "cores": "2x", "conductors": "L1, N"}}
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "children": [node]}]}]})
+    assert "core.pe-on-class-ii" not in rules_of(check(doc))
+
+
+def test_cores_field_with_an_explicit_earth_states_a_pe():
+    node = {"type": "heating", "id": "Z", "protection_class": "II", "cable": {"cores": "2x1.5+E"}}
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "children": [node]}]}]})
+    found = [f for f in check(doc) if f.rule == "core.pe-on-class-ii"]
+    assert len(found) == 1 and "2x1.5+E" in found[0].message
 
 
 def test_class_ii_earth_warning_in_french(monkeypatch):

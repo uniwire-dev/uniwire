@@ -36,7 +36,12 @@ code working, and a `0.x.0` release may break compatibility (described here, wit
   annotated on the drawing and, on a symbol that has a body, marked with the IEC 60417 sign. An info finding
   (`core.pe-on-class-ii`) notes a cable or an earth link that still brings a PE to such equipment; a missing PE
   there is not a fault. An earth electrode or a PE bar marked class II or III is a warning
-  (`core.class-ii-on-earth`). Example 54: underfloor-heating actuators whose CPC ends at the junction-box terminal.
+  (`core.class-ii-on-earth`). A board (a consumer unit or other enclosure), a busbar or a junction box marked
+  class II or III still passes the CPC through: the class describes the case (`core.class-ii-enclosure`, info).
+  A cable designation that names a protective conductor (6242Y, T&E, twin and earth, `3C+E`, `+E`, CPC, …) is
+  treated as wiring a PE into class II or III equipment; a flex reference such as 2182Y, 3182Y or 3183Y is not,
+  because the number does not say the cores include a CPC. Example 54: a class II enclosure still carries the
+  CPC; the class II outputs and actuators do not.
 
 ## 0.1.9 (2026-11-21)
 

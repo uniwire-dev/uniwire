@@ -16,7 +16,8 @@ The supply conductors come from ``installation.system`` / ``grid.system`` and th
 TN-C-S carry a PEN conductor (split into PE + N at the board flagged ``pen_split``, by default the first board
 in TN-C-S), TN-S carries a PE from the source, TT and IT get their PE at the first board (main earthing
 terminal). A node of protection class II or III (``protection_class``, IEC 61140) has no protective-earth
-terminal: PE is not connected to it and is not passed on to what it feeds. A PEN stays, because it is the
+terminal: PE is not connected to it and is not passed on to what it feeds. A board, busbar or junction box is
+not such a terminal: the class describes the enclosure and the PE still passes through. A PEN stays, because it is the
 neutral. A PE the supply has not started yet (TT, IT, upstream of the main earthing terminal) can still start
 further down, on a node that has a terminal. Transformers start a new low-voltage system (neutral from the
 vector group, ``Dyn11`` -> N), inverters, DC/DC converters and power supplies feed a DC pair (``L+``, ``L-``).
@@ -187,16 +188,21 @@ EARTHED_NEUTRAL = ("TN-S", "TN-C", "TN-C-S", "TT")
 #: IEC 61140 classes with no protective-earth terminal: II (double or reinforced insulation), III (SELV).
 NO_PE_TERMINAL = frozenset({"II", "III"})
 
+#: Distribution nodes the protective conductor runs through. Class II or III on one of these describes the
+#: enclosure (a plastic consumer unit, an insulated case, a junction box), not a missing CPC: the conductor
+#: still reaches the circuits below. Consumer units and other enclosures are ``board`` (its ``kind``).
+PE_PASSTHROUGH = frozenset({"board", "busbar", "junction_box"})
+
 
 def no_pe_terminal(node: Any) -> bool:
     """Whether ``node`` has no protective-earth terminal (IEC 61140 class II or III).
 
-    An earth electrode or a protective-conductor bar is that terminal: the class does not take its conductor
-    away (a check reports the contradiction).
+    An earth electrode or a protective-conductor bar is that terminal, and a board, busbar or junction box
+    only passes the conductor through: the class does not take PE away from either (a check says so).
     """
     if getattr(node, "protection_class", None) not in NO_PE_TERMINAL:
         return False
-    return getattr(node, "type", None) not in ("earth", "earth_bar")
+    return getattr(node, "type", None) not in {"earth", "earth_bar"} | PE_PASSTHROUGH
 
 
 class _Assigner:
@@ -557,7 +563,10 @@ class _Assigner:
             pending = False
         if no_pe_terminal(node):
             kept = [c for c in inp if c != "PE"]
-            if kept:  # a node whose only conductor would be PE keeps it: nothing else connects it
+            if kept:
+                # Drop PE only while another conductor remains. If PE is the node's only conductor (its parent
+                # carries nothing else, so this is the whole connection), removing it would leave the node with
+                # no terminal to draw. The conductor stays; the class still says the equipment has no PE terminal.
                 inp = kept
                 src.pop("PE", None)
             out = [c for c in out if c != "PE"] or list(inp)
