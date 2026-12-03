@@ -900,8 +900,38 @@ def kind(sym: Symbol) -> str:
     return sym.extra.get("kind", sym.name)
 
 
+def protection_class_mark(cls: str) -> list[Item]:
+    """IEC 60417 sign of a protection class, about 2.2 mm, origin at its top-left.
+
+    ``II``: 5172, a square inside a square (double or reinforced insulation). ``III``: 5180, the Roman
+    numeral III in a rhombus (SELV).
+    """
+    if cls == "II":
+        return [Rect(0, 0, 2.2, 2.2, Style(width=THIN)), Rect(0.45, 0.45, 1.3, 1.3, Style(width=THIN))]
+    if cls == "III":
+        s = 2.2
+        return [Polyline([(s / 2, 0), (s, s / 2), (s / 2, s), (0, s / 2)], Style(width=THIN), closed=True),
+                Text((s / 2, s / 2 + 0.15), "III", 1.15, "middle", "middle")]
+    return []
+
+
 def symbol_for(node: Any, system: Optional[str] = None) -> Symbol:
-    """Symbol of a node; ``system`` (supply system around a source) refines rotating-machine symbols."""
+    """Symbol of a node; ``system`` (supply system around a source) refines rotating-machine symbols.
+
+    Class II and III equipment (``protection_class``) carries its IEC 60417 sign to the right of the symbol.
+    A symbol with no body (a board, drawn as a frame) does not: the frame annotation says the class.
+    """
     if system is not None and node.type == "generator":
-        return symbol("generator", node, system)
-    return symbol(node.type, node)
+        sym = symbol("generator", node, system)
+    else:
+        sym = symbol(node.type, node)
+    cls = getattr(node, "protection_class", None)
+    mark = protection_class_mark(cls) if sym.height > 0 else []
+    if not mark:
+        return sym
+    x = sym.right + 0.8
+    y = max(0.2, (sym.height - 2.2) / 2)
+    items = [*sym.items, Group([transform(i, x, y) for i in mark], cls="protection-class")]
+    extra = dict(sym.extra)
+    extra["protection_class"] = cls
+    return Symbol(sym.name, items, sym.height, sym.left, x + 2.2, sym.has_output, sym.side_input, extra)

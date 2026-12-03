@@ -419,3 +419,64 @@ def symbol_text_missing(doc: Document, idx: Index):
         return
     names = [idx.nodes[i].ref or idx.nodes[i].label or i for i in empty[:6]] + (["..."] if len(empty) > 6 else [])
     yield Finding("info", "core.symbol-text", _t("core.symbol_text", refs=", ".join(names)), empty[0])
+
+
+_G_CORES = re.compile(r"\d+\s*[Gg]")
+
+# A protective conductor named in a cable's text, beyond ``cores`` 'G' and ``conductors`` 'PE'.
+# BS 6004 flat cable 6241Y / 6242Y / 6243Y (and the LSF 'H' forms) is defined with a CPC. So are the words
+# T&E, twin and earth, 'nC+E', '+E' / '+CPC', 'CPC', and 'n-core and earth'.
+# Ordinary flex reference numbers are not: 2182Y and 3182Y are 2-core flex with no CPC, and 3183Y is 3-core
+# flex whose third core is not necessarily earth (a switched live, or a CPC). The number alone is not a PE.
+_PE_WORDS = re.compile(
+    r"(?i)(?:\b624[123]YH?\b|\bT\s*&\s*E\b|twin\s+(?:and|&)\s+earth|\d+\s*-\s*core\s+and\s+earth"
+    r"|\d+\s*C\s*\+\s*E\b|\+\s*(?:E|CPC)\b|\bCPC\b)"
+)
+
+
+def _stated_pe(node) -> list[str]:
+    """Ways the document says a protective conductor reaches ``node`` (cable data, not the inherited supply)."""
+    cable = getattr(node, "cable", None)
+    how: list[str] = []
+    if cable is None:
+        return how
+    if cable.cores and _G_CORES.search(cable.cores):
+        how.append(f"cores {cable.cores}")
+    elif cable.cores and _PE_WORDS.search(cable.cores):
+        how.append(f"cores {cable.cores}")
+    named = [p.strip() for p in re.split(r"[,;/]", cable.conductors or "") if p.strip()]
+    if any(p.upper() == "PE" for p in named):  # PEN is the neutral of a TN-C circuit, not a PE terminal
+        how.append("conductors PE")
+    if cable.designation and _PE_WORDS.search(cable.designation):
+        how.append(f"designation {cable.designation}")
+    if cable.pe_section_mm2:
+        how.append("pe_section_mm2")
+    return how
+
+
+@rule("core")
+def protection_class_earth(doc: Document, idx: Index):
+    """Class II and III equipment (IEC 61140) has no protective-earth terminal, so a missing PE on it is not a
+    fault, and PE is not drawn into it. That includes a board, busbar or junction box, unless ``pe_through`` says
+    this enclosure still carries the CPC to the circuits inside. An earth electrode or a PE bar is that terminal
+    and cannot be class II or III. A cable that states a protective conductor, or an earth link, into class II or
+    III equipment that does not carry PE through is noted: the multi-line diagram does not draw that PE."""
+    from ..layout.multiline import PE_PASSTHROUGH
+
+    for nid, n in idx.nodes.items():
+        cls = getattr(n, "protection_class", None)
+        if cls not in ("II", "III"):
+            continue
+        ref = n.ref or n.label or nid
+        if n.type in ("earth", "earth_bar"):  # type: ignore[attr-defined]
+            yield Finding("warning", "core.class-ii-on-earth", _t("core.class_ii_earth", ref=ref, cls=cls), nid)
+            continue
+        if n.type in PE_PASSTHROUGH and getattr(n, "pe_through", None):  # type: ignore[attr-defined]
+            yield Finding("info", "core.class-ii-enclosure", _t("core.class_ii_enclosure", ref=ref, cls=cls), nid)
+            continue
+        how = _stated_pe(n)
+        if any(lnk.kind == "earth" and nid in (lnk.from_, lnk.to) for lnk in doc.links):
+            how.append("earth link")
+        if how:
+            yield Finding("info", "core.pe-on-class-ii",
+                          _t("core.pe_on_class_ii", ref=ref, cls=cls, how=", ".join(how)), nid)

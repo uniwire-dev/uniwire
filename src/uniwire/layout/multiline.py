@@ -15,8 +15,13 @@ description already says, in this order of precedence:
 The supply conductors come from ``installation.system`` / ``grid.system`` and the earthing system: TN-C and
 TN-C-S carry a PEN conductor (split into PE + N at the board flagged ``pen_split``, by default the first board
 in TN-C-S), TN-S carries a PE from the source, TT and IT get their PE at the first board (main earthing
-terminal). Transformers start a new low-voltage system (neutral from the vector group, ``Dyn11`` -> N),
-inverters, DC/DC converters and power supplies feed a DC pair (``L+``, ``L-``).
+terminal). A node of protection class II or III (``protection_class``, IEC 61140) has no protective-earth
+terminal: PE is not connected to it and is not passed on to what it feeds. A board, busbar or junction box is
+the same, unless ``pe_through`` says this class II or III enclosure still carries the CPC to the circuits inside.
+A PEN stays, because it is the
+neutral. A PE the supply has not started yet (TT, IT, upstream of the main earthing terminal) can still start
+further down, on a node that has a terminal. Transformers start a new low-voltage system (neutral from the
+vector group, ``Dyn11`` -> N), inverters, DC/DC converters and power supplies feed a DC pair (``L+``, ``L-``).
 
 Layout: the tree is laid out like the single-line diagram (power flowing down, one column per outgoing
 feeder, loads aligned on a common baseline), each column being a bundle of parallel conductors spaced
@@ -38,7 +43,16 @@ from .. import registry
 from ..graph import POWER_LINKS
 from ..i18n import normalize_lang, render_lang
 from ..i18n import t as _t
-from ..labels import annotation, cable_caption, cable_text, drawn_cable_text, part_number, target_text, without_ref
+from ..labels import (
+    annotation,
+    cable_caption,
+    cable_text,
+    drawn_cable_text,
+    part_number,
+    protection_class_text,
+    target_text,
+    without_ref,
+)
 from ..marks import marked_wires, marks_shown
 from ..model import Document, NodeBase, View
 from ..render.scene import (
@@ -171,6 +185,29 @@ class Conductors:
 
 #: Earthing systems whose supply has its neutral earthed at the source (TT: by its own electrode).
 EARTHED_NEUTRAL = ("TN-S", "TN-C", "TN-C-S", "TT")
+
+#: IEC 61140 classes with no protective-earth terminal: II (double or reinforced insulation), III (SELV).
+NO_PE_TERMINAL = frozenset({"II", "III"})
+
+#: Enclosures that may carry a CPC through while their own case is class II or III. The opt-in is ``pe_through``:
+#: without it, protection class II or III means no protective-earth terminal, on a board as on a load.
+PE_PASSTHROUGH = frozenset({"board", "busbar", "junction_box"})
+
+
+def no_pe_terminal(node: Any) -> bool:
+    """Whether ``node`` has no protective-earth terminal (IEC 61140 class II or III).
+
+    An earth electrode or a protective-conductor bar is that terminal. A board, busbar or junction box drops PE
+    too, unless ``pe_through`` says this class II or III enclosure still carries the conductor to the circuits
+    inside (a plastic consumer unit).
+    """
+    if getattr(node, "protection_class", None) not in NO_PE_TERMINAL:
+        return False
+    if getattr(node, "type", None) in ("earth", "earth_bar"):
+        return False
+    if getattr(node, "type", None) in PE_PASSTHROUGH and getattr(node, "pe_through", None):
+        return False
+    return True
 
 
 class _Assigner:
@@ -386,7 +423,7 @@ class _Assigner:
             out.append("N")
         if nname == "PEN" and (neutral or self.show_pe):
             out.append("PEN")
-        if "PE" in parent:
+        if "PE" in parent:  # class II / III drops it again (see _walk): the terminal is not there
             out.append("PE")
         if all(c in out for c in PHASES):  # the other ends of a star-delta motor's windings go on with its phases
             out += [c for c in STAR_ENDS if c in parent]
@@ -522,11 +559,22 @@ class _Assigner:
         # TT, IT: the PE starts at the main earthing terminal, in the first board (never upstream of it, even in a
         # cable that carries a protective conductor); without a board downstream, at the device or load
         here = t in ("board", "busbar") or (not _board_below(node) and (len(node.children) != 1 or pe_cable))
-        if pending and parent is not None and here and "PE" not in inp and not any(c in DC for c in inp):
+        # class II / III: this node is not where a TT / IT protective conductor starts; a later node can be
+        if pending and parent is not None and here and "PE" not in inp and not any(c in DC for c in inp) \
+                and not no_pe_terminal(node):
             inp = _sorted(inp + ["PE"])
             src["PE"] = None
             out = _sorted(out + ["PE"]) if t not in CONVERTERS | {"transformer"} else out
             pending = False
+        if no_pe_terminal(node):
+            kept = [c for c in inp if c != "PE"]
+            if kept:
+                # Drop PE only while another conductor remains. If PE is the node's only conductor (its parent
+                # carries nothing else, so this is the whole connection), removing it would leave the node with
+                # no terminal to draw. The conductor stays; the class still says the equipment has no PE terminal.
+                inp = kept
+                src.pop("PE", None)
+            out = [c for c in out if c != "PE"] or list(inp)
         dc_side = _dc_side(node, self.ac_out) if not any(c in DC for c in inp) else []
         if dc_side or (node.id in self.dc_linked and not any(c in DC for c in inp)):
             # AC side on the outputs, plus a DC pair for the batteries, PV... (in the tree or reaching it by links)
@@ -1035,7 +1083,7 @@ def _annotate(roots: list[MLNode], view: View, lang: str) -> None:
             n = getattr(node, "count", None)
             if n and n > 1:  # identical loads drawn once: power given per load
                 power = f"{n} x {power}" if power else f"x {n}"
-            details = [x for x in (node.ref, power,
+            details = [x for x in (node.ref, power, protection_class_text(node, lang),
                                    _t("cell.points", lang, count=node.points) if getattr(node, "points", None) else "",
                                    getattr(node, "socket_type", None) or "")
                        if x]

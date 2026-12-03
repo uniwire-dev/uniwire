@@ -150,6 +150,7 @@ A template is an object of attributes, optionally typed. During resolution:
 | `locks[]` | Interlock keys engaged by the device: the members sharing a key form one interlock (§4.1) |
 | `notes[]` | References to the numbered notes on the sheet |
 | `point_no` | Sequence number of a point on a circuit (RGIE diagrams, Belgian wiring regulations) |
+| `protection_class` | IEC 61140 class of the equipment: `I`, `II` or `III`. Class II (double or reinforced insulation) and class III (SELV) have no protective-earth terminal, including when the node is a `board`, a `busbar` or a `junction_box`: PE stops before it. Omitted: the same drawing as class I, PE follows the supply (§7.1) |
 
 ### Switchgear (all protection / switching types)
 `frame_A` (AF), `range`, `ue_V`, `icn_kA`, `icu_kA` (kAIC), `icw_kA`, `aux[]` (MX, MN, OF, SD, IOF, heating control-wire contact),
@@ -163,7 +164,10 @@ breaker has no residual-current fields: a breaker with residual-current protecti
 ### Boards, busbars, sources
 `board`: `in_A`, `ik1_kA`, `system`, `earthing` (local earthing system, IT downstream of a transformer), `ways`, `ip`, `form`,
 `kind`: `panelboard`, `pdu`, `substation`, `pen_split` (TN-C-S: PEN split into PE + N at this board; when no board
-sets it, a TN-C-S installation splits at the first board, and a check finding asks to declare it). `busbar`: `kind` (`busway` = busbar trunking system), `material`,
+sets it, a TN-C-S installation splits at the first board, and a check finding asks to declare it). `board.pe_through`,
+`busbar.pe_through` and `junction_box.pe_through`: a class II or III enclosure that still carries the protective
+conductor through to the circuits inside (a plastic consumer unit). Without it, class II or III on that node means
+no PE terminal. `busbar`: `kind` (`busway` = busbar trunking system), `material`,
 `system`, `earthing`. `grid.scc_MVA`, `grid.system`. `transformer.kind` (`auto`, `earthing`, `isolation`, `bank`),
 `transformer.u1_alt_V` (dual voltage). `generator.prime_mover`. `inverter.protection` (built-in grid decoupling protection),
 `inverter.kind`: `charger`. Systems: `split-phase` (120/240 V, 100/200 V); earthing system: `TN`. `rcd_type`: `G`.
@@ -412,7 +416,17 @@ A document may declare several views, of either kind, e.g.
   `system` of a board or busbar and the usual connection of the load type, otherwise from upstream. The supply
   follows `installation.system` / `grid.system` and the earthing system: TN-C and TN-C-S carry a PEN, split into
   PE + N at the board flagged `pen_split` (by default the first board in TN-C-S); TN-S carries a PE from the source;
-  TT and IT get their PE at the first board. A transformer starts a new system (neutral from the vector group,
+  TT and IT get their PE at the first board. Equipment of protection class II or III (`protection_class`, IEC 61140)
+  has no protective-earth terminal: PE is not drawn into that node and is not passed on to what it feeds. The same
+  applies to a `board`, a `busbar` or a `junction_box`. `pe_through` on one of those is the opt-in for a class II or
+  III enclosure that still carries the CPC through to class I circuits inside (a plastic consumer unit): the case
+  has no earth terminal of its own, and the conductor continues. A PEN
+  conductor is kept, because it is the neutral of a TN-C circuit and is not bonded to an enclosure. A PE the supply
+  has not started yet (TT, IT, upstream of the main earthing terminal) can still start further down, on a node that
+  has a terminal. Class I, or no class, leaves PE following the supply. `show_pe: false` still hides PE on the whole
+  view. On the single-line diagram the conductors are unchanged; class II and III are written beside the symbol
+  and, when the symbol has a body, marked with the IEC 60417 sign (5172: a square in a square; 5180: III in a
+  rhombus). A transformer starts a new system (neutral from the vector group,
   `Dyn11` → N); a power supply feeds a DC pair (`L+`, `L-`). An inverter (or a UPS) has an AC side and a DC side:
   fed in AC, the batteries, PV arrays and DC boards below it are on its DC pair and its other children on its AC
   output; fed in DC (a PV array, a battery), it gives the AC conductors of the installation at its output. A DC
@@ -447,6 +461,7 @@ meaning, so that 2.0 extends it without breaking it.
 the cable of a node (`node.cable`) feeds it from its parent and carries the conductors of the node's input as
 derived for the multi-line view (§7.1). A conductor that starts in the node (the PE at the main earthing terminal of
 a TT installation) is not part of the cable; the `N` and `PE` of a board that splits a PEN arrive on one `PEN` core.
+The cable of class II or III equipment does not carry a PE core: that conductor is not in the node's input.
 Each conductor has the identifiers 2.0 gives to implicit wires: cable `<node id>.cable`, wire
 `<node id>.cable.<conductor>` (`M1.cable.L1`). Its `from` end is the parent node, its `to` end the node.
 

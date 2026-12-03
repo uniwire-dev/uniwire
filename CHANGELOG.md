@@ -30,6 +30,19 @@ code working, and a `0.x.0` release may break compatibility (described here, wit
 * The Notes band prints every note line: long notes get smaller text, then more columns, instead of the
   "(+N more note line(s))" that dropped the end of the author's text. A supply that only repeats a node type
   ("grid") is no longer printed untranslated as "Supply: grid" on the sheets.
+* Class II and class III equipment (IEC 61140) can be marked with `protection_class` (`"II"` or `"III"`, `"I"`
+  optional). The multi-line diagram then does not carry the protective conductor (PE) into that node or on to what
+  it feeds. A PEN is kept: it is the neutral. `show_pe: false` still hides PE on a whole view. Class II and III are
+  annotated on the drawing and, on a symbol that has a body, marked with the IEC 60417 sign. An info finding
+  (`core.pe-on-class-ii`) notes a cable or an earth link that still brings a PE to such equipment; a missing PE
+  there is not a fault. An earth electrode or a PE bar marked class II or III is a warning
+  (`core.class-ii-on-earth`). The same applies to a board, busbar or junction box: class II or III means no PE
+  terminal, so the CPC stops before it. `pe_through` on that node is the opt-in for a class II or III enclosure
+  that still carries the CPC through to class I circuits inside (a plastic consumer unit); `core.class-ii-enclosure`
+  notes that opt-in. A cable designation that names a protective conductor (6242Y, T&E, twin and earth, `3C+E`,
+  `+E`, CPC, …) is treated as wiring a PE into class II or III equipment that does not set `pe_through`; a flex
+  reference such as 2182Y, 3182Y or 3183Y is not, because the number does not say the cores include a CPC.
+  Example 54: the CPC ends at the junction-box PE terminal; the class II relay and its actuators have no PE.
 
 ## 0.1.9 (2026-11-21)
 

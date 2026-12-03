@@ -42,6 +42,7 @@ def test_card_is_generated_from_the_model():
         assert f"- {name}:" in text
     assert uniwire.FORMAT_VERSION in text
     assert "idn_mA" in text and "section_mm2" in text and "rcd_type(RcdType)" in text
+    assert "protection_class(I|II|III)" in text
     assert "children" in text and "`ref`" in text and "`use" in text  # pitfalls / principles
     full = card(level="full")
     assert "Sensitivity IΔn" in full  # field description from the model
@@ -67,6 +68,9 @@ def test_type_info():
     assert info["fields"]["curve"]["enum"] == ["B", "C", "D", "K", "Z", "MA"]
     assert info["fields"]["in_A"]["group"] == "protective"
     assert info["fields"]["ref"]["group"] == "common"
+    assert info["fields"]["protection_class"]["group"] == "common"
+    assert info["fields"]["protection_class"]["enum"] == ["I", "II", "III"]
+    assert "protective-earth terminal" in info["fields"]["protection_class"]["description"]
     with pytest.raises(KeyError):
         type_info("nope")
 

@@ -359,6 +359,23 @@ def _protocols(names: list[str], width: int = 24) -> str:
     return text
 
 
+def protection_class_text(node: Any, lang: str = "en") -> str:
+    """'Class II' / 'Class III' for equipment with no protective-earth terminal; '' otherwise."""
+    cls = _g(node, "protection_class")
+    if cls == "II":
+        return _t("ann.class_ii", lang)
+    if cls == "III":
+        return _t("ann.class_iii", lang)
+    return ""
+
+
+def _with_class(lines: list[str], node: Any, lang: str) -> list[str]:
+    cls = protection_class_text(node, lang)
+    if cls:
+        lines.insert(0, cls)
+    return lines
+
+
 def annotation(node: NodeBase, lang: str = "en", show_label: bool = False) -> list[str]:
     """Text lines to the right of the symbol (without the tag, which the renderer adds in bold).
 
@@ -374,7 +391,7 @@ def annotation(node: NodeBase, lang: str = "en", show_label: bool = False) -> li
             lines.append(g("supply"))
         if g("un_V"):
             lines.append(fmt(g("un_V"), " V"))
-        return [x for x in lines if x]
+        return _with_class([x for x in lines if x], node, lang)
     if node.label and (show_label or t not in ("breaker", "rcbo", "rcd", "fuse", "fuse_switch")) \
             and registry.category(t) != "load":
         lines.append(node.label)
@@ -468,7 +485,7 @@ def annotation(node: NodeBase, lang: str = "en", show_label: bool = False) -> li
     if n and n > 1 and t != "inverter":  # identical items drawn once ("x 24"); an inverter writes "8 x 0.3 kVA"
         lines.insert(0, f"x {n}")
     lines.append(state_text(node, lang))
-    return [x for x in lines if x]
+    return _with_class([x for x in lines if x], node, lang)
 
 
 def state_text(node: Any, lang: str = "en", normally_open: bool = False, locks: Iterable[str] = ()) -> str:

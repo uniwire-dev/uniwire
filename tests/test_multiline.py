@@ -153,6 +153,130 @@ def test_show_pe_false():
     assert "PE" not in _texts(page.root)
 
 
+def _class_ii_feed(cls="II", sibling=True):
+    """TN-S radial: a junction box with a PE terminal, then class II equipment, and a class I socket beside it."""
+    children = [
+        {"type": "earth_bar", "id": "PE1", "kind": "pe_bar"},
+        {"type": "controller", "id": "REL", "protection_class": cls, "symbol_text": "REL", "children": [
+            {"type": "contactor", "id": "O1", "poles": "1P", "children": [
+                {"type": "heating", "id": "Z1", "protection_class": cls,
+                 "cable": {"cores": "2x", "conductors": "L1, N", "section_mm2": 0.75}}]}]},
+    ]
+    if sibling:
+        children.append({"type": "socket", "id": "S", "cable": {"cores": "3G", "section_mm2": 2.5}})
+    return load({
+        "installation": {"earthing": "TN-S", "system": "1P+N", "un_V": 230},
+        "sources": [{"type": "grid", "id": "G", "children": [
+            {"type": "board", "id": "B", "children": [
+                {"type": "junction_box", "id": "JB", "children": children},
+            ]}],
+        }],
+    })
+
+
+@pytest.mark.parametrize("cls", ["II", "III"])
+def test_class_ii_and_iii_drop_pe_into_the_node_and_below_it(cls):
+    c = conductors(_class_ii_feed(cls))
+    assert c["B"].inp == ["L1", "N", "PE"] and c["JB"].inp == ["L1", "N", "PE"]
+    assert c["PE1"].inp == ["PE"]  # the terminal where the protective conductor ends
+    assert "PE" not in c["REL"].inp and "PE" not in c["REL"].out
+    assert c["O1"].inp == ["L1", "N"] and c["Z1"].inp == ["L1", "N"]
+    assert c["S"].inp == ["L1", "N", "PE"]  # a class I neighbour still takes the PE
+
+
+def test_class_i_and_omitted_keep_the_pe():
+    for cls in (None, "I"):
+        node = {"type": "heating", "id": "Z1"}
+        if cls:
+            node["protection_class"] = cls
+        doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+            {"type": "grid", "children": [{"type": "board", "id": "B", "children": [node]}]}]})
+        assert conductors(doc)["Z1"].inp == ["L1", "N", "PE"]
+
+
+def test_class_ii_keeps_a_pen():
+    """TN-C: the PEN is the neutral. Class II has no PE terminal, and still needs the return conductor."""
+    doc = load({"installation": {"earthing": "TN-C", "system": "1P+N"}, "sources": [
+        {"type": "grid", "id": "G", "children": [{"type": "load", "id": "L", "protection_class": "II"}]}]})
+    assert conductors(doc)["L"].inp == ["L1", "PEN"]
+
+
+def test_class_ii_incomer_does_not_swallow_a_tt_earth():
+    """A class II device above the first board is not the main earthing terminal: PE still starts at the board."""
+    doc = load({"installation": {"earthing": "TT", "system": "1P+N"}, "sources": [
+        {"type": "grid", "id": "G", "children": [
+            {"type": "breaker", "id": "Q", "poles": "2P", "protection_class": "II", "children": [
+                {"type": "board", "id": "B", "children": [{"type": "socket", "id": "S"}]}]}]}]})
+    c = conductors(doc)
+    assert "PE" not in c["Q"].inp and "PE" not in c["Q"].out
+    assert "PE" in c["B"].inp and c["B"].src["PE"] is None
+    assert "PE" in c["S"].inp
+
+
+def test_class_ii_drawing_stops_the_pe_and_marks_the_symbol():
+    doc = _class_ii_feed()
+    page = render_pages(doc, default_view(doc, kind="multi-line"))[0]
+    svg = page_to_svg(page)
+    root = ET.fromstring(svg.encode("utf-8"))
+
+    def edge_conds(nid):
+        out = []
+        for g in root.iter():
+            if g.attrib.get("data-uw-edge") != nid:
+                continue
+            out += [e.attrib.get("data-uw-cond") for e in g.iter() if e.attrib.get("data-uw-cond")]
+        return out
+
+    assert "PE" not in edge_conds("REL") and "PE" not in edge_conds("Z1")
+    assert "PE" in svg  # still drawn up to the junction box and its PE terminal
+    assert "Class II" in _texts(page.root)
+    assert 'class="protection-class"' in svg
+    sld = render_pages(doc, default_view(doc))[0]
+    assert "Class II" in _texts(sld.root)
+    assert 'class="protection-class"' in page_to_svg(sld)
+
+
+@pytest.mark.parametrize("kind", ["board", "busbar", "junction_box"])
+def test_class_ii_enclosure_drops_pe_unless_it_carries_the_cpc_through(kind):
+    """Class II means no earth terminal, on an enclosure too. pe_through is the opt-in that still carries the CPC."""
+    stopped = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [
+            {"type": "junction_box", "id": "JB", "children": [
+                {"type": "earth_bar", "id": "PE1", "kind": "pe_bar"},
+                {"type": kind, "id": "ENCL", "ref": "-A1", "protection_class": "II", "children": [
+                    {"type": "socket", "id": "S"}]},
+            ]},
+        ]}]})
+    c = conductors(stopped)
+    assert "PE" in c["JB"].inp and c["PE1"].inp == ["PE"]
+    assert "PE" not in c["ENCL"].inp and "PE" not in c["ENCL"].out and "PE" not in c["S"].inp
+    assert not [f for f in __import__("uniwire").check(stopped) if f.rule == "core.class-ii-enclosure"]
+    carried = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [
+            {"type": kind, "id": "ENCL", "ref": "-A1", "protection_class": "II", "pe_through": True, "children": [
+                {"type": "socket", "id": "S"},
+                {"type": "heating", "id": "Z", "protection_class": "II"},
+            ]},
+        ]}]})
+    c = conductors(carried)
+    assert "PE" in c["ENCL"].inp and "PE" in c["ENCL"].out
+    assert c["S"].inp == ["L1", "N", "PE"]
+    assert "PE" not in c["Z"].inp
+    found = [f for f in __import__("uniwire").check(carried) if f.rule == "core.class-ii-enclosure"]
+    assert len(found) == 1 and found[0].level == "info" and found[0].node == "ENCL"
+    assert "-A1" in found[0].message and "II" in found[0].message and "pe_through" in found[0].message
+
+
+def test_class_ii_keeps_a_lone_pe_conductor():
+    """PE is dropped only when another conductor remains. A node fed by nothing but PE keeps that conductor."""
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "children": [
+            {"type": "earth_bar", "id": "PE1", "kind": "pe_bar", "children": [
+                {"type": "load", "id": "L", "protection_class": "II", "symbol_text": "X"}]}]}]}]})
+    assert conductors(doc)["L"].inp == ["PE"]
+    assert conductors(doc)["PE1"].inp == ["PE"]
+
+
 @pytest.mark.parametrize("path", EXAMPLES, ids=[p.name.split(".")[0] for p in EXAMPLES])
 def test_every_example_renders_in_multiline(path):
     doc = load(path)
@@ -689,3 +813,23 @@ def test_motor_pe_lands_on_a_terminal_of_the_circle():
             assert ((px - body.c[0]) ** 2 + (py - body.c[1]) ** 2) ** 0.5 >= body.r - 1e-6, m.id
         assert any(type(i).__name__ == "Circle" and abs(i.c[0] - x1) < 1e-6 and abs(i.c[1] - y1) < 1e-6
                    for i in m.items), m.id  # the terminal mark
+
+
+def test_class_ii_motor_has_no_pe_terminal():
+    """The motor PE terminal is drawn only for a PE the motor actually has. Class II removes that conductor,
+    so the landing added for a class I motor does not invent a terminal on a class II machine."""
+    doc = load({"installation": {"earthing": "TN-S", "system": "3P+N", "un_V": 400}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "protection_class": "II", "pe_through": True,
+                                       "children": [
+            {"type": "breaker", "id": "Q1", "poles": "3P", "children": [
+                {"type": "motor", "id": "M1", "phases": 3, "protection_class": "II"}]},
+            {"type": "breaker", "id": "Q2", "poles": "3P", "children": [
+                {"type": "motor", "id": "M2", "phases": 3}]}]}]}]})
+    info = conductors(doc)
+    assert "PE" in info["B"].inp and "PE" in info["B"].out  # the enclosure still carries the CPC
+    assert "PE" not in info["M1"].inp
+    assert "PE" in info["M2"].inp  # the class I motor beside it still has its terminal
+    page = render_pages(doc, default_view(doc, kind="multi-line"))[0]
+    motors = {g.id: g for g in _groups(page.root) if "ml-motor" in (g.cls or "")}
+    assert not any((g.attrs or {}).get("data-uw-cond") == "PE" for g in _groups(motors["M1"]))
+    assert any((g.attrs or {}).get("data-uw-cond") == "PE" for g in _groups(motors["M2"]))

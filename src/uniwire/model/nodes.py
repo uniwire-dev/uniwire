@@ -12,7 +12,20 @@ from pydantic import Field
 from typing_extensions import TypeAliasType
 
 from ..units import Q
-from .base import ID_PATTERN, Cable, Curve, Earthing, Phase, Poles, Product, RcdType, Status, System, UWModel
+from .base import (
+    ID_PATTERN,
+    Cable,
+    Curve,
+    Earthing,
+    Phase,
+    Poles,
+    Product,
+    ProtectionClass,
+    RcdType,
+    Status,
+    System,
+    UWModel,
+)
 
 
 class NodeBase(UWModel):
@@ -49,6 +62,13 @@ class NodeBase(UWModel):
     notes: list[str] = Field(default_factory=list, description="References to sheet notes (note numbers)")
     point_no: Optional[int] = Field(None, ge=0, description="Sequence number of the point on the circuit (Belgian RGIE diagrams)")
     cable: Optional[Cable] = Field(None, description="Cable run between the parent and this node")
+    protection_class: Optional[ProtectionClass] = Field(
+        None,
+        description="IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no "
+        "protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds "
+        "(a PEN stays, it is the neutral), including a board, busbar or junction box. Such an enclosure that still "
+        "carries the CPC through sets 'pe_through'. 'I', or omitted: PE follows the supply",
+    )
     children: list[Node] = Field(default_factory=list)
 
 
@@ -298,6 +318,9 @@ class Busbar(NodeBase):
     material: Optional[Literal["Cu", "Al"]] = None
     system: Optional[System] = None
     earthing: Optional[Earthing] = None
+    pe_through: Optional[bool] = Field(
+        None, description="Class II or III busbar that still carries the protective conductor through to what it "
+        "feeds. Omitted: protection_class II or III means no PE terminal, so PE stops before this node")
 
 
 class Board(NodeBase):
@@ -318,6 +341,10 @@ class Board(NodeBase):
     pen_split: Optional[bool] = Field(
         None, description="TN-C-S: the PEN conductor is split into PE + N at this board (by default, the first "
                           "board of a TN-C-S installation)")
+    pe_through: Optional[bool] = Field(
+        None, description="Class II or III enclosure (a plastic consumer unit) that still carries the protective "
+        "conductor through to the circuits inside. Omitted: protection_class II or III means no PE terminal, so "
+        "PE stops before this board")
 
 
 class Earth(NodeBase):
@@ -526,6 +553,9 @@ class JunctionBox(NodeBase):
 
     type: Literal["junction_box"]
     kind: Optional[Literal["junction", "pull", "tap", "manhole", "vault", "service_end"]] = None
+    pe_through: Optional[bool] = Field(
+        None, description="Class II or III junction box that still carries the protective conductor through. "
+        "Omitted: protection_class II or III means no PE terminal, so PE stops before this box")
 
 
 class Connector(NodeBase):

@@ -181,6 +181,24 @@ def test_freeze_writes_cable_marks(tmp_path):
     assert freeze({"sources": []}, doc, marked_wires(doc)) == (0, [])
 
 
+def test_class_ii_cable_does_not_export_a_pe_core():
+    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "views": [
+        {"id": "ml", "kind": "multi-line", "wire_marking": {"scheme": "potential", "power": "conductor"}}],
+        "sources": [{"type": "grid", "children": [{"type": "board", "id": "B", "children": [
+            {"type": "heating", "id": "Z", "protection_class": "II",
+             "cable": {"cores": "2x", "section_mm2": 0.75, "length_m": 4, "ref": "W1"}},
+            {"type": "socket", "id": "S", "cable": {"cores": "3G", "section_mm2": 2.5, "ref": "W2"}}]}]}]})
+    assert [w.conductor for w in cable_wires(doc) if w.node == "Z"] == ["L1", "N"]
+    assert "PE" in [w.conductor for w in cable_wires(doc) if w.node == "S"]
+    wires, cables = wires_csv(doc), cables_csv(doc)
+    assert "Z.cable.PE" not in wires and "Z.cable.L1" in wires and "Z.cable.N" in wires
+    assert "S.cable.PE" in wires
+    z = next(r for r in csv.DictReader(io.StringIO(cables)) if r["cable_id"] == "Z.cable")
+    assert z["cores"] == "2x" and z["cores_used"] == "2" and z["cores_spare"] == "0"
+    marks = markers_csv(doc, doc.views[0])
+    assert "Z.cable.PE" not in marks and "Z.cable.L1" in marks and "S.cable.PE" in marks
+
+
 def test_cli_exports(tmp_path, capsys):
     f = str(EX / "06_german_single_family_house.uniwire.json")
     assert main(["wires", f, "--view", "marks"]) == 0
