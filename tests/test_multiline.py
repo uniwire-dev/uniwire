@@ -801,3 +801,22 @@ def test_motor_pe_lands_on_a_terminal_of_the_circle():
             assert ((px - body.c[0]) ** 2 + (py - body.c[1]) ** 2) ** 0.5 >= body.r - 1e-6, m.id
         assert any(type(i).__name__ == "Circle" and abs(i.c[0] - x1) < 1e-6 and abs(i.c[1] - y1) < 1e-6
                    for i in m.items), m.id  # the terminal mark
+
+
+def test_class_ii_motor_has_no_pe_terminal():
+    """The motor PE terminal is drawn only for a PE the motor actually has. Class II removes that conductor,
+    so the landing added for a class I motor does not invent a terminal on a class II machine."""
+    doc = load({"installation": {"earthing": "TN-S", "system": "3P+N", "un_V": 400}, "sources": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "protection_class": "II", "children": [
+            {"type": "breaker", "id": "Q1", "poles": "3P", "children": [
+                {"type": "motor", "id": "M1", "phases": 3, "protection_class": "II"}]},
+            {"type": "breaker", "id": "Q2", "poles": "3P", "children": [
+                {"type": "motor", "id": "M2", "phases": 3}]}]}]}]})
+    info = conductors(doc)
+    assert "PE" in info["B"].inp and "PE" in info["B"].out  # the enclosure still carries the CPC
+    assert "PE" not in info["M1"].inp
+    assert "PE" in info["M2"].inp  # the class I motor beside it still has its terminal
+    page = render_pages(doc, default_view(doc, kind="multi-line"))[0]
+    motors = {g.id: g for g in _groups(page.root) if "ml-motor" in (g.cls or "")}
+    assert not any((g.attrs or {}).get("data-uw-cond") == "PE" for g in _groups(motors["M1"]))
+    assert any((g.attrs or {}).get("data-uw-cond") == "PE" for g in _groups(motors["M2"]))
