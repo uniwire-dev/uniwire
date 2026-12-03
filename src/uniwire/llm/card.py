@@ -98,8 +98,8 @@ _TEXT: dict[str, dict[str, str]] = {
             "- `meta.lang` is the language of the labels you write (`\"nl\"`, `\"it\"`, `\"de\"`...): the texts "
             "uniwire draws (title block, table headings, legends) follow it.",
             "- Class II or III equipment (IEC 61140, no earth terminal): `protection_class: \"II\"` or `\"III\"`. "
-            "PE then stops before that node and what it feeds. On a board, busbar or junction box it describes the "
-            "enclosure and the PE still passes through. `show_pe: false` hides PE on the whole view.",
+            "PE then stops before that node and what it feeds, including a board. A class II enclosure that still "
+            "carries the CPC through sets `pe_through`. `show_pe: false` hides PE on the whole view.",
         ]),
         "examples": "Examples",
         "ex1": "Minimal dwelling board",
@@ -147,10 +147,8 @@ _TEXT: dict[str, dict[str, str]] = {
                    "temps (1 par défaut = exclusion mutuelle). `normal_state` (nœuds) / `normally_open` (liens) "
                    "donnent la position normale.",
         "views": "Vues (facultatives ; préférences de rendu)",
-        "views_note": "Unifilaire pour une vue d'ensemble. Pour un tableau ou une armoire à fabriquer ou câbler "
-                      "(machine, automate, pompes), déclarer deux vues : multifilaire d'abord (`kind: "
-                      "\"multi-line\"`, puissance seule ; `auxiliaries: true` ajoute les annexes), puis "
-                      "unifilaire (appareils annexes et liaisons) ; "
+        "views_note": "Unifilaire pour une vue d'ensemble. Pour un tableau à câbler, deux vues : multifilaire "
+                      "d'abord (`kind: \"multi-line\"` ; `auxiliaries: true` ajoute les annexes), puis unifilaire ; "
                       "pdf_url contient toutes les vues. Couleurs : `color`, `conductor_colors`. Pas de schéma de "
                       "commande (bobines, contacts) : le dire d'abord, proposer la partie puissance.",
         "profiles": "Profils de règles (`profiles` ; `core` s'applique toujours)",

@@ -66,8 +66,8 @@ class NodeBase(UWModel):
         None,
         description="IEC 61140 protection class. 'II' (double or reinforced insulation) and 'III' (SELV) have no "
         "protective-earth terminal: the multi-line view does not carry PE into this node or on to what it feeds "
-        "(a PEN stays, it is the neutral). On a board, busbar or junction box the class describes the enclosure "
-        "and the PE still passes through. 'I', or omitted: PE follows the supply",
+        "(a PEN stays, it is the neutral), including a board, busbar or junction box. Such an enclosure that still "
+        "carries the CPC through sets 'pe_through'. 'I', or omitted: PE follows the supply",
     )
     children: list[Node] = Field(default_factory=list)
 
@@ -318,6 +318,9 @@ class Busbar(NodeBase):
     material: Optional[Literal["Cu", "Al"]] = None
     system: Optional[System] = None
     earthing: Optional[Earthing] = None
+    pe_through: Optional[bool] = Field(
+        None, description="Class II or III busbar that still carries the protective conductor through to what it "
+        "feeds. Omitted: protection_class II or III means no PE terminal, so PE stops before this node")
 
 
 class Board(NodeBase):
@@ -338,6 +341,10 @@ class Board(NodeBase):
     pen_split: Optional[bool] = Field(
         None, description="TN-C-S: the PEN conductor is split into PE + N at this board (by default, the first "
                           "board of a TN-C-S installation)")
+    pe_through: Optional[bool] = Field(
+        None, description="Class II or III enclosure (a plastic consumer unit) that still carries the protective "
+        "conductor through to the circuits inside. Omitted: protection_class II or III means no PE terminal, so "
+        "PE stops before this board")
 
 
 class Earth(NodeBase):
@@ -546,6 +553,9 @@ class JunctionBox(NodeBase):
 
     type: Literal["junction_box"]
     kind: Optional[Literal["junction", "pull", "tap", "manhole", "vault", "service_end"]] = None
+    pe_through: Optional[bool] = Field(
+        None, description="Class II or III junction box that still carries the protective conductor through. "
+        "Omitted: protection_class II or III means no PE terminal, so PE stops before this box")
 
 
 class Connector(NodeBase):

@@ -237,22 +237,34 @@ def test_class_ii_drawing_stops_the_pe_and_marks_the_symbol():
 
 
 @pytest.mark.parametrize("kind", ["board", "busbar", "junction_box"])
-def test_class_ii_enclosure_keeps_the_pe_for_its_circuits(kind):
-    """A class II consumer unit, busbar or junction box is the case: the CPC still feeds what is inside."""
-    doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+def test_class_ii_enclosure_drops_pe_unless_it_carries_the_cpc_through(kind):
+    """Class II means no earth terminal, on an enclosure too. pe_through is the opt-in that still carries the CPC."""
+    stopped = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
         {"type": "grid", "children": [
-            {"type": kind, "id": "ENCL", "ref": "-A1", "protection_class": "II", "children": [
+            {"type": "junction_box", "id": "JB", "children": [
+                {"type": "earth_bar", "id": "PE1", "kind": "pe_bar"},
+                {"type": kind, "id": "ENCL", "ref": "-A1", "protection_class": "II", "children": [
+                    {"type": "socket", "id": "S"}]},
+            ]},
+        ]}]})
+    c = conductors(stopped)
+    assert "PE" in c["JB"].inp and c["PE1"].inp == ["PE"]
+    assert "PE" not in c["ENCL"].inp and "PE" not in c["ENCL"].out and "PE" not in c["S"].inp
+    assert not [f for f in __import__("uniwire").check(stopped) if f.rule == "core.class-ii-enclosure"]
+    carried = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [
+            {"type": kind, "id": "ENCL", "ref": "-A1", "protection_class": "II", "pe_through": True, "children": [
                 {"type": "socket", "id": "S"},
                 {"type": "heating", "id": "Z", "protection_class": "II"},
             ]},
         ]}]})
-    c = conductors(doc)
+    c = conductors(carried)
     assert "PE" in c["ENCL"].inp and "PE" in c["ENCL"].out
     assert c["S"].inp == ["L1", "N", "PE"]
     assert "PE" not in c["Z"].inp
-    found = [f for f in __import__("uniwire").check(doc) if f.rule == "core.class-ii-enclosure"]
+    found = [f for f in __import__("uniwire").check(carried) if f.rule == "core.class-ii-enclosure"]
     assert len(found) == 1 and found[0].level == "info" and found[0].node == "ENCL"
-    assert "-A1" in found[0].message and "II" in found[0].message
+    assert "-A1" in found[0].message and "II" in found[0].message and "pe_through" in found[0].message
 
 
 def test_class_ii_keeps_a_lone_pe_conductor():
@@ -807,7 +819,8 @@ def test_class_ii_motor_has_no_pe_terminal():
     """The motor PE terminal is drawn only for a PE the motor actually has. Class II removes that conductor,
     so the landing added for a class I motor does not invent a terminal on a class II machine."""
     doc = load({"installation": {"earthing": "TN-S", "system": "3P+N", "un_V": 400}, "sources": [
-        {"type": "grid", "children": [{"type": "board", "id": "B", "protection_class": "II", "children": [
+        {"type": "grid", "children": [{"type": "board", "id": "B", "protection_class": "II", "pe_through": True,
+                                       "children": [
             {"type": "breaker", "id": "Q1", "poles": "3P", "children": [
                 {"type": "motor", "id": "M1", "phases": 3, "protection_class": "II"}]},
             {"type": "breaker", "id": "Q2", "poles": "3P", "children": [

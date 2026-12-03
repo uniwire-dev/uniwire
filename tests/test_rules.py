@@ -582,13 +582,22 @@ def test_class_ii_on_an_earth_terminal_is_a_warning():
 
 
 def test_class_ii_enclosure_finding_says_the_pe_still_passes(monkeypatch):
+    bare = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
+        {"type": "grid", "children": [
+            {"type": "board", "id": "CU", "ref": "CU1", "kind": "enclosure", "protection_class": "II",
+             "cable": {"designation": "6242Y", "cores": "2x"}, "children": [
+                {"type": "socket", "id": "S"}]}]}]})
+    assert [f for f in check(bare) if f.rule == "core.class-ii-enclosure"] == []
+    wired = [f for f in check(bare) if f.rule == "core.pe-on-class-ii"]
+    assert len(wired) == 1 and wired[0].node == "CU" and "6242Y" in wired[0].message
     doc = load({"installation": {"earthing": "TN-S", "system": "1P+N"}, "sources": [
         {"type": "grid", "children": [
-            {"type": "board", "id": "CU", "ref": "CU1", "kind": "enclosure", "protection_class": "II", "children": [
+            {"type": "board", "id": "CU", "ref": "CU1", "kind": "enclosure", "protection_class": "II",
+             "pe_through": True, "cable": {"designation": "6242Y", "cores": "2x"}, "children": [
                 {"type": "socket", "id": "S"}]}]}]})
     found = [f for f in check(doc) if f.rule == "core.class-ii-enclosure"]
     assert len(found) == 1 and found[0].level == "info" and found[0].node == "CU"
-    assert "CU1" in found[0].message and "II" in found[0].message
+    assert "CU1" in found[0].message and "II" in found[0].message and "pe_through" in found[0].message
     assert "core.pe-on-class-ii" not in rules_of(check(doc))
     monkeypatch.setenv("UNIWIRE_LANG", "fr")
     found = [f for f in check(doc) if f.rule == "core.class-ii-enclosure"]

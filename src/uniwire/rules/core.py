@@ -457,10 +457,10 @@ def _stated_pe(node) -> list[str]:
 @rule("core")
 def protection_class_earth(doc: Document, idx: Index):
     """Class II and III equipment (IEC 61140) has no protective-earth terminal, so a missing PE on it is not a
-    fault. An earth electrode or a PE bar is that terminal and cannot be class II or III. On a board, busbar or
-    junction box the class describes the enclosure and the PE still passes through. A cable that states a
-    protective conductor, or an earth link, into class II or III equipment is noted: the multi-line diagram does
-    not draw that PE."""
+    fault, and PE is not drawn into it. That includes a board, busbar or junction box, unless ``pe_through`` says
+    this enclosure still carries the CPC to the circuits inside. An earth electrode or a PE bar is that terminal
+    and cannot be class II or III. A cable that states a protective conductor, or an earth link, into class II or
+    III equipment that does not carry PE through is noted: the multi-line diagram does not draw that PE."""
     from ..layout.multiline import PE_PASSTHROUGH
 
     for nid, n in idx.nodes.items():
@@ -471,7 +471,7 @@ def protection_class_earth(doc: Document, idx: Index):
         if n.type in ("earth", "earth_bar"):  # type: ignore[attr-defined]
             yield Finding("warning", "core.class-ii-on-earth", _t("core.class_ii_earth", ref=ref, cls=cls), nid)
             continue
-        if n.type in PE_PASSTHROUGH:  # type: ignore[attr-defined]
+        if n.type in PE_PASSTHROUGH and getattr(n, "pe_through", None):  # type: ignore[attr-defined]
             yield Finding("info", "core.class-ii-enclosure", _t("core.class_ii_enclosure", ref=ref, cls=cls), nid)
             continue
         how = _stated_pe(n)
